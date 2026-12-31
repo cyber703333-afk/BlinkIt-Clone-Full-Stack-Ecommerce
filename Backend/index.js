@@ -142,9 +142,11 @@ import addressRouter from './route/address.route.js'
 import orderRouter from './route/order.route.js'
 
 const app = express()
+const frontendOrigin = process.env.FRONTEND_URL?.trim().replace(/\/+$/, '')
+
 app.use(cors({
     credentials : true,
-    origin : process.env.FRONTEND_URL
+    origin : frontendOrigin
 }))
 app.use(express.json())
 app.use(cookieParser())
