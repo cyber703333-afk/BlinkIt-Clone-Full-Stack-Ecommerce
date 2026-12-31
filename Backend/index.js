@@ -153,7 +153,20 @@ app.use(helmet({
     crossOriginResourcePolicy : false
 }))
 
-const PORT = 8080 || process.env.PORT 
+let databaseConnection
+
+app.use(async (request, response, next) => {
+    try {
+        databaseConnection ??= connectDB()
+        await databaseConnection
+        next()
+    } catch (error) {
+        databaseConnection = undefined
+        next(error)
+    }
+})
+
+const PORT = process.env.PORT || 8080
 
 app.get("/",(request,response)=>{
     ///server to client
@@ -171,10 +184,12 @@ app.use("/api/cart",cartRouter)
 app.use("/api/address",addressRouter)
 app.use('/api/order',orderRouter)
 
-connectDB().then(()=>{
-    app.listen(PORT,()=>{
-        console.log("Server is running",PORT)
+if (process.env.VERCEL !== "1") {
+    app.listen(PORT, () => {
+        console.log("Server is running", PORT)
     })
-})
+}
+
+export default app
 
 
